@@ -19,7 +19,7 @@ button.go{background:var(--go);color:#173b4a}
 @media(min-width:700px){#players{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}}
 .p{background:var(--card);border-radius:10px;padding:4px 6px;border:3px solid transparent;cursor:pointer;min-width:0}
 .p small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.p.on{border-color:var(--c)}.p b{color:var(--c);display:flex;align-items:center;gap:5px}.p.out{opacity:.4}
+.p.on{border-color:var(--c)}.p{display:flex;align-items:center;gap:8px}.p>div{flex:1;min-width:0}.p b{color:var(--c);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p .pawn{--s:54px;background-size:135%;background-position:54% 20%}.p.out{opacity:.4}
 #board{display:grid;grid-template:repeat(7,1fr)/repeat(7,1fr);gap:2px;aspect-ratio:1/1.12}
 .t{background:var(--card);border-radius:6px;font-size:clamp(8px,2.2vw,12px);text-align:center;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent;min-width:0}
 .t i{font-style:normal;display:block;height:6px;background:var(--g,transparent)}
@@ -35,8 +35,9 @@ button.go{background:var(--go);color:#173b4a}
 .t{position:relative;box-shadow:0 3px 0 #0003}
 #mid{border-radius:18px;background:radial-gradient(circle at 82% 10%,#ffd65a 0 18px,#ffd65a44 19px 30px,transparent 31px),repeating-radial-gradient(circle at 50% 135%,transparent 0 22px,#3bb5c822 23px 34px);background-size:100% 100%,200% 100%;animation:sea 9s ease-in-out infinite alternate}
 @keyframes sea{to{background-position:0 0,100% 0}}
-.pawn{--s:20px;display:inline-grid;place-items:center;flex:none;width:var(--s);height:var(--s);font-size:calc(var(--s)*.62);line-height:1;background:#fff;border-radius:50%;border:max(2px,calc(var(--s)*.11)) solid var(--c);box-shadow:0 2px 3px #0009}
+.pawn{--s:20px;display:inline-grid;place-items:center;flex:none;width:var(--s);height:var(--s);background:#fff 53% 27%/188% no-repeat;border-radius:50%;border:max(2px,calc(var(--s)*.11)) solid var(--c);box-shadow:0 2px 3px #0009}
 .pawns{position:absolute;left:0;right:0;bottom:1px;display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:1px}
+.pawn.face{border-radius:14%;border-width:3px;background-size:108%;background-position:50%}
 .pawn.hop{animation:hop .3s ease-out}
 @keyframes hop{50%{transform:translateY(-10px) scale(1.25)}}
 .art{height:16px;width:100%}.big{font-size:18px;display:block}
@@ -58,7 +59,7 @@ button.go{background:var(--go);color:#173b4a}
 .pawns .pawn{--s:clamp(16px,2.4vw,26px)}
 #pop{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:8}
 #pop div{background:var(--card);border:5px solid var(--c);border-radius:20px;padding:22px 34px;text-align:center;animation:popin .35s cubic-bezier(.3,1.6,.6,1)}
-#pop h2{margin:6px 0 12px;font-size:28px}#pop .pawn{--s:64px}
+#pop h2{margin:6px 0 12px;font-size:28px}#pop .pawn{--s:150px}
 @keyframes popin{from{transform:scale(.4)}}
 #pop div{max-width:300px}
 #plane{position:fixed;left:0;top:0;font-size:28px;z-index:7;pointer-events:none}
@@ -103,7 +104,7 @@ main:has(.wide) #players{font-size:12px}main:has(.wide) .p{padding:2px 6px}
 .bar i{display:block;height:100%;background:#d4af37;transition:width .1s linear}
 .seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
 .seat{background:var(--card);border:2px solid var(--c);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.seat .pawn{--s:42px}.seat strong{font-size:17px}.seat.ok{box-shadow:0 0 12px var(--c)}.seat.ok span{color:#5fe3a1}
+.seat .pawn{--s:96px}.seat strong{font-size:17px}.seat.ok{box-shadow:0 0 12px var(--c)}.seat.ok span{color:#5fe3a1}
 .seat.empty{opacity:.45;border-style:dashed}.code{font-size:22px;letter-spacing:4px;color:var(--go)}
 button:disabled{opacity:.45;cursor:default}
 #mid{min-height:0;overflow:hidden;justify-content:flex-start}
@@ -115,7 +116,7 @@ button:disabled{opacity:.45;cursor:default}
 #hist li{border-left:3px solid var(--c);padding-left:6px;margin:3px 0}#hist li.luck{background:#d4af3730;font-weight:800}
 .t.cur{box-shadow:0 0 0 2px var(--tc),0 0 12px var(--tc)}
 .t.pick{outline:3px dashed var(--go);outline-offset:-2px}.t .sell{color:var(--go);font-weight:800}
-@media(max-width:480px){.t{letter-spacing:-.35px;border-width:1px}#dice .die{width:34px;height:34px;padding:4px}#dice .die i{width:6px;height:6px}#here .pawn{--s:26px}#here b{font-size:15px}.p{font-size:12px}.p .pawn{--s:18px}}
+@media(max-width:480px){.t{letter-spacing:-.35px;border-width:1px}#dice .die{width:34px;height:34px;padding:4px}#dice .die i{width:6px;height:6px}#here .pawn{--s:26px}#here b{font-size:15px}.p{font-size:12px;gap:5px;padding:3px}.p .pawn{--s:42px;border-width:2px}main:has(.wide) .p{padding:2px;gap:3px;font-size:11px}main:has(.wide) .p .pawn{--s:28px}}
 @media(max-width:700px){
  #top{position:sticky;left:0}
  .wide #mid{overflow:clip;align-items:flex-start}.wide #mid>*{position:sticky;left:4px;width:calc(100vw - 90px);max-width:none}.wide #mid>#dice{justify-content:center}
@@ -132,11 +133,12 @@ button:disabled{opacity:.45;cursor:default}
 <main>
 <h1>Chasing Fortunes</h1>
 <div id="setup">
-<p>Buy cities, build them up, and take over your rivals. Win with 3 full colour sets, every city and station on one side, all 4 stations, by bankrupting everyone, or by being richest after 25 rounds.</p>
+<p>Buy cities, build them up, and take over your rivals. Win with 3 full colour sets, every city and station on one side, all 4 stations, by bankrupting everyone, or by being richest when the rounds run out. With unlimited rounds, play goes on until someone wins.</p>
 <p>5 or 6 players use a bigger 48-tile board.</p>
 <p><label>Players <select id="n"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
 <label>Humans <select id="h"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-<label>Turn timer <select id="t"><option value="15">15s</option><option value="30" selected>30s</option><option value="60">60s</option><option value="0">Off</option></select></label></p>
+<label>Turn timer <select id="t"><option value="15">15s</option><option value="30" selected>30s</option><option value="60">60s</option><option value="0">Off</option></select></label>
+<label>Rounds <select id="rl"><option value="15">15</option><option value="25" selected>25</option><option value="50">50</option><option value="0">Unlimited</option></select></label></p>
 <button class="go" id="start">Start game on this device</button>
 <hr><h3>Play online</h3><p><input id="nm" maxlength="12" placeholder="Your name" aria-label="Your name" style="font:inherit;padding:6px;border-radius:8px"> <button id="host">Create room</button></p>
 <div id="lobby" aria-live="polite"></div>
@@ -148,7 +150,8 @@ button:disabled{opacity:.45;cursor:default}
 const $=id=>document.getElementById(id),sleep=async ms=>{await new Promise(r=>setTimeout(r,ms));while(paused)await new Promise(r=>setTimeout(r,200))};
 let paused=false;
 const COL=['#f0607a','#58a6ff','#3fcf8e','#c58bff','#ffb454','#4de1e1'],GC=['#8c5a3c','#1f7a8c','#8e3b6f','#b8661f','#9b2335','#a8861d','#1e7a52','#34479c','#5b4b8a','#2f6f6a','#7d4f2a','#6b2d5c'];
-const CH=['🐯','🦧','🦎','🦏','🐘','🐢'],pawn=(i,cls='')=>`<span class="pawn ${cls}" style="--c:${COL[i]}" title="${P[i]?.name||''}">${CH[i]}</span>`;
+// avatars/1.webp to 6.webp follow the seat colours in COL. Add 'face' for the larger square portrait.
+const pawn=(i,cls='')=>`<span class="pawn ${cls}" style="--c:${COL[i]};background-image:url(avatars/${i+1}.webp)" title="${P[i]?.name||''}"></span>`;
 // Balance knobs: takeover price as a multiple of the property's value, station price and first-station rent, share of value you get when selling.
 const TAKE=1.5,ST_PRICE=300,ST_RENT=75,SELL=.7;
 let cities=[],N=32,S=8;
@@ -182,7 +185,7 @@ function log(s){hist.push([round,turn,s]);if(hist.length>60)hist.shift();showHis
 function showCard(c,own){
  $('pop')?.remove();
  const d=document.createElement('div');d.id='pop';
- d.innerHTML=`<div role="dialog" style="--c:${COL[c.i]}">${pawn(c.i)}<p></p><h2></h2><p></p>${own?'<button class="go">OK</button>':''}</div>`;
+ d.innerHTML=`<div role="dialog" style="--c:${COL[c.i]}">${pawn(c.i,'face')}<p></p><h2></h2><p></p>${own?'<button class="go">OK</button>':''}</div>`;
  const [who,text]=d.querySelectorAll('p');who.textContent=(P[c.i]?.name||'')+' drew a Luck card';d.querySelector('h2').textContent='🎁 '+c.title;text.textContent=c.text;
  document.body.append(d);
  return new Promise(ok=>{
@@ -223,9 +226,12 @@ function follow(){
  const g=$('game'),a=tiles[P[turn].pos].el.getBoundingClientRect(),b=g.getBoundingClientRect();
  if(a.left<b.left||a.right>b.right)g.scrollLeft+=a.left-b.left-b.width/2;
 }
+// True only on the device whose player is up; the roll bar is hidden everywhere else.
+let mySeat=-1;
+const myTurn=()=>!over&&(guest?turn===mySeat:!P[turn].bot&&!P[turn].remote);
 function draw(){
  $('players').style.cssText=`--n:${P.length};--m:${P.length==4?2:Math.min(3,P.length)}`;clock();here();
- $('players').innerHTML=P.map((p,i)=>`<div class="p ${i==turn?'on':''} ${p.out?'out':''}" data-i="${i}" title="Find ${p.name} on the board" style="--c:${COL[i]}"><b>${pawn(i)}${p.name}</b>${i==turn&&!p.bot&&!p.out&&+$('t').value?`<span class="bar"><i style="width:${left/$('t').value*100}%;background:${left<=5?'#ff7a85':''}"></i></span>`:''}${p.out?'Bankrupt':p.cash+'M'+(p.free?' 🔑':'')+(p.angel?' 👼':'')+`<small>📍 ${tiles[p.pos].n}</small>`}</div>`).join('');
+ $('players').innerHTML=P.map((p,i)=>`<div class="p ${i==turn?'on':''} ${p.out?'out':''}" data-i="${i}" title="Find ${p.name} on the board" style="--c:${COL[i]}">${pawn(i,'face')}<div><b>${p.name}</b>${i==turn&&!p.bot&&!p.out&&+$('t').value?`<span class="bar"><i style="width:${left/$('t').value*100}%;background:${left<=5?'#ff7a85':''}"></i></span>`:''}${p.out?'Bankrupt':p.cash+'M'+(p.free?' 🔑':'')+(p.angel?' 👼':'')+`<small>${p.jail?'🔒 In jail':'📍 '+tiles[p.pos].n}</small>`}</div></div>`).join('');
  P.forEach((p,i)=>{
   const d=p.cash-(p.last??p.cash);p.last=p.cash;
   if(d){const r=$('players').children[i].getBoundingClientRect();fx('float',`left:${r.left+8}px;top:${r.top+24}px;color:${d>0?'#5fe3a1':'#ff7a85'}`,(d>0?'+':'')+d+'M')}
@@ -237,7 +243,8 @@ function draw(){
   if(t.city)e.style.setProperty('--g',GC[t.g]);
   e.innerHTML=`<i></i><span>${t.city?'':`<span class="big">${['🚩','🔒','🎆','✈️'][i%S?-1:i/S]||t.icon||'🎁'}</span>`}${t.n}<br>${selling&&picks.includes(t)?`<span class="sell">+${sell(t)}M</span>`:t.price?(t.o?(t.kind=='U'?'×'+(has(t.o,'U')==2?10:4):rent(t)+'M'):t.price+'M'):''}${t.fest>1?'🎉':''}</span>${art(t)}<span class="pawns">${P.map((p,j)=>!p.out&&!p.flying&&p.pos==i?pawn(j,j==turn?'hop':''):'').join('')}</span>`;
  });
- $('round').textContent='Round '+round+' of 25';follow();
+ $('round').textContent='Round '+round+(rounds()?' of '+rounds():'');follow();
+ $('gauge').hidden=!myTurn();
 }
 let picks=[],selling=false,gauge=0;
 function ask(p,text,yes,botYes,no='Skip'){
@@ -274,6 +281,7 @@ async function pay(p,amt,to){
  const paid=Math.min(amt,p.cash);p.cash-=paid;if(to)to.cash+=paid;
  if(paid<amt){p.out=true;owned(p).forEach(t=>{t.o=null;t.lv=0;t.fest=1});log(p.name+' went bankrupt!')}
 }
+const rounds=()=>+$('rl').value; // 0 = unlimited
 function check(){
  const alive=P.filter(p=>!p.out);
  let w=alive.length==1?alive[0]:null,why='is the last one standing';
@@ -283,7 +291,7 @@ function check(){
   if(has(p,'T')==4){w=p;why='owns all 4 train stations'}
   if([0,1,2,3].some(s=>tiles.every(t=>!t.price||t.kind=='U'||t.side!=s||t.o===p))){w=p;why='owns a whole side'}
  }
- if(!w&&round>25){const worth=p=>p.cash+owned(p).reduce((s,t)=>s+value(t),0);w=alive.sort((a,b)=>worth(b)-worth(a))[0];why='is the richest after 25 rounds'}
+ if(!w&&rounds()&&round>rounds()){const worth=p=>p.cash+owned(p).reduce((s,t)=>s+value(t),0);w=alive.sort((a,b)=>worth(b)-worth(a))[0];why='is the richest after '+rounds()+' rounds'}
  if(w){over=true;draw();for(let i=0;i<90;i++)fx('confetti',`left:${Math.random()*100}vw;background:${GC[i%8]};animation-delay:${Math.random()}s`);log('🏆 '+w.name+' '+why+'!');$('act').innerHTML='<button class="go" onclick="location.reload()">Play again</button>'}
  return over;
 }
@@ -291,7 +299,8 @@ async function land(p){
  const t=tiles[p.pos];draw();
  if(t.price){
   if(t.o&&t.o!==p){
-   let r=t.kind=='U'&&p.ten?(2+(Math.random()*6|0)+(Math.random()*6|0))*10:rent(t)*(p.once||1)*(p.rip?2:1);p.rip=p.once=p.ten=0;if(p.angel){p.angel=0;r=0}log(`${p.name} pays ${r}M rent to ${t.o.name}.`);await pay(p,r,t.o);await sleep(900);
+   if(t.o.jail){p.once=p.ten=0;log(`${p.name} landed on ${t.n}. No rent: the owner is in jail.`);await sleep(900)}else{
+   let r=t.kind=='U'&&p.ten?(2+(Math.random()*6|0)+(Math.random()*6|0))*10:rent(t)*(p.once||1)*(p.rip?2:1);p.rip=p.once=p.ten=0;if(p.angel){p.angel=0;r=0}log(`${p.name} pays ${r}M rent to ${t.o.name}.`);await pay(p,r,t.o);await sleep(900);}
    const cost=takeover(t);
    if(t.city&&!p.out&&t.o&&t.lv<3&&p.cash>=cost&&await ask(p,`Take over ${t.n} for ${cost}M?`,'Take over',p.cash>cost+300)){p.cash-=cost;t.o.cash+=cost;t.o=p;t.fest=1;log(`${p.name} took over ${t.n}!`)}
   }else if(!t.o){
@@ -306,7 +315,7 @@ async function land(p){
   log(p.name+' pays '+amt+'M '+t.n+'.');await pay(p,amt);
  }else if(t.n=='Luck ?'){await luck(p);
  }else if(p.pos==0){await buildAny(p,'Landed on Start! Build on any one of your cities?')
- }else if(p.pos==S){p.jail=1;log(p.name+' is in jail! Roll a double or pay 50M.')}
+ }else if(p.pos==S){p.jail=1;log(p.name+' is in jail! Only a double or a Jail pass gets you out.')}
  else if(p.pos==2*S&&owned(p).length){
   const c=await pickTile(p,'Festival! Tap your city to double its rent.',owned(p));tiles.forEach(x=>x.fest=x===c?2:x.fest);log('Festival in '+c.n+'!');
  }else if(p.pos==3*S){p.fly=1;log(p.name+' can fly anywhere next turn.')}
@@ -322,17 +331,19 @@ function roll(p){
 }
 function turnPop(p){
  const d=document.createElement('div');d.id='pop';
- d.innerHTML=`<div role="dialog" aria-modal="true" style="--c:${COL[turn]}">${pawn(turn)}<h2>${p.name=='You'?'Your turn!':p.name+', your turn!'}</h2><button class="go">Let's roll</button></div>`;
+ d.innerHTML=`<div role="dialog" aria-modal="true" style="--c:${COL[turn]}">${pawn(turn,'face')}<h2>${p.name=='You'?'Your turn!':p.name+', your turn!'}</h2><button class="go">Let's roll</button></div>`;
  document.body.append(d);const b=d.querySelector('button');b.focus();
  return new Promise(r=>b.onclick=()=>{d.remove();r()});
 }
+// Browsers pause animations in hidden tabs. Don't let that freeze an online game while the host looks elsewhere.
+const finish=(a,ms)=>Promise.race([a.finished,new Promise(r=>setTimeout(r,ms+200))]);
 async function move(p,n,dir=1){
  const e=document.createElement('div'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  e.id='hopper';e.innerHTML=pawn(P.indexOf(p));document.body.append(e);p.flying=1;draw();
  const spot=(i,up,s)=>{const r=tiles[i].el.getBoundingClientRect();return{transform:`translate(${r.left+(r.width||0)/2-15}px,${r.top+(r.height||0)/2-15-up}px) scale(${s})`}};
  for(let s=0;s<n;s++){
   const from=p.pos,to=(from+dir+N)%N;
-  await e.animate([spot(from,0,1),spot((from),26,1.25),spot(to,0,1)].map((f,i)=>i==1?{transform:`translate(${(tiles[from].el.getBoundingClientRect().left+tiles[to].el.getBoundingClientRect().left)/2+(tiles[to].el.getBoundingClientRect().width||0)/2-15}px,${(tiles[from].el.getBoundingClientRect().top+tiles[to].el.getBoundingClientRect().top)/2+(tiles[to].el.getBoundingClientRect().height||0)/2-41}px) scale(1.25)`}:f),{duration:still?1:320,easing:'ease-in-out',fill:'forwards'}).finished;
+  await finish(e.animate([spot(from,0,1),spot((from),26,1.25),spot(to,0,1)].map((f,i)=>i==1?{transform:`translate(${(tiles[from].el.getBoundingClientRect().left+tiles[to].el.getBoundingClientRect().left)/2+(tiles[to].el.getBoundingClientRect().width||0)/2-15}px,${(tiles[from].el.getBoundingClientRect().top+tiles[to].el.getBoundingClientRect().top)/2+(tiles[to].el.getBoundingClientRect().height||0)/2-41}px) scale(1.25)`}:f),{duration:still?1:320,easing:'ease-in-out',fill:'forwards'}),320);
   p.pos=to;if(!to&&dir>0)p.cash+=200;draw();await sleep(40);
  }
  e.remove();p.flying=0;draw();
@@ -342,7 +353,8 @@ async function flight(p,to){
  const e=document.createElement('div'),n=(to-p.pos+N)%N;
  const path=Array.from({length:n+1},(_,s)=>{const r=tiles[(p.pos+s)%N].el.getBoundingClientRect();return{transform:`translate(${r.left}px,${r.top}px) scale(${s&&s<n?1.8:1})`}});
  e.id='plane';e.innerHTML=`✈️${pawn(P.indexOf(p))}`;document.body.append(e);p.flying=1;draw();
- await e.animate(path,{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.max(700,n*160),easing:'ease-in-out',fill:'forwards'}).finished;
+ const ms=matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.max(700,n*160);
+ await finish(e.animate(path,{duration:ms,easing:'ease-in-out',fill:'forwards'}),ms);
  e.remove();p.flying=0;p.pos=to;draw();
 }
 async function buildAny(p,text){
@@ -369,7 +381,7 @@ function info(t){
   sub='Utility · '+own;
   rows=row('Price',t.price+'M')+row('Owner has 1','4 × dice',t.o&&has(t.o,'U')==1)+row('Owner has both','10 × dice',t.o&&has(t.o,'U')==2)+row('Sells back for',sell(t)+'M');
  }else if(t.tax)sub=t.tax==2?'Pay 150M when you land here.':'Pay 10% of your total assets when you land here.';
- else sub={Start:'Get 200M when you pass. Land here to build on one city.',Jail:'Roll a double or pay 50M to get out.',Festival:'Pick one of your properties to double its rent.',Airport:'Next turn, fly to any tile.'}[t.n]||'Draw a card: money, or a move.';
+ else sub={Start:'Get 200M when you pass. Land here to build on one city.',Jail:'Only a double or a Jail pass gets you out. A third miss costs 50M and lets you go. In jail you can’t build or collect payments.',Festival:'Pick one of your properties to double its rent.',Airport:'Next turn, fly to any tile.'}[t.n]||'Draw a card: money, or a move.';
  const d=document.createElement('div');d.id='info';
  d.innerHTML=`<div role="dialog" aria-label="${t.n}"><header style="background:${t.city?GC[t.g]:'var(--go)'}">${t.icon||''} ${t.n}</header><p>${sub}</p><table>${rows}</table><button class="go">Close</button></div>`;
  document.body.append(d);d.onclick=e=>{if(e.target===d||e.target.tagName=='BUTTON')d.remove()};
@@ -377,7 +389,7 @@ function info(t){
 const drawn=(p,c)=>p.remote?(showCard(c,false),remote(p,'card',{},1)):showCard(c,!p.bot);
 async function luck(p){
  const rivals=P.filter(x=>x!==p&&!x.out),worth=x=>x.cash+owned(x).reduce((n,c)=>n+value(c),0);
- const poorest=()=>[...rivals].sort((a,b)=>worth(a)-worth(b))[0];
+ const poorest=(list=rivals)=>[...list].sort((a,b)=>worth(a)-worth(b))[0];
  const go=to=>move(p,(to-p.pos+N)%N),free=list=>list.filter(c=>c.city&&c.lv<3);
  const near=k=>{for(let n=1;;n++){const i=(p.pos+n)%N;if(tiles[i].kind==k)return i}};
  const cash=n=>()=>{if(n>0)p.cash+=n;else return pay(p,-n)};
@@ -389,8 +401,8 @@ async function luck(p){
   ['Speeding fine','Pay 120M.',cash(-120)],
   ['Income tax','Pay 10% of your total assets.',()=>owe(Math.round(worth(p)*.1))],
   ['Big repairs','Pay 60M per house or tower level and 250M per landmark.',()=>owe(owned(p).reduce((n,c)=>n+(c.lv==3?250:c.lv*60),0))],
-  ['Elected chairman','Pay 100M to each rival.',async()=>{for(const x of rivals)if(!p.out)await pay(p,100,x)}],
-  ['Charity','Give 250M to the poorest rival.',()=>owe(250,poorest())],
+  ['Elected chairman','Pay 100M to each rival.',async()=>{for(const x of rivals)if(!p.out&&!x.jail)await pay(p,100,x)}],
+  ['Charity','Give 250M to the poorest rival.',()=>{const x=poorest(rivals.filter(x=>!x.jail));return x?owe(250,x):log('Every rival is in jail, so nobody can be paid.')}],
   ['Go to Start','Move to Start and collect 200M.',()=>go(0)],
   ['Road trip','Move forward 3 to 6 tiles.',()=>move(p,3+(Math.random()*4|0))],
   ['Wrong turn','Go back 3 tiles.',()=>move(p,3,-1)],
@@ -426,8 +438,6 @@ async function play(){
   if(!p.out){
    if(!p.bot&&!doubles)await turnPop(p);
    if(p.jail&&p.free){p.free=p.jail=0;log(p.name+' used a Jail pass.')}
-   if(p.jail)await buildAny(p,'You are in jail, but can still build on one city.');
-   if(p.jail&&p.jail<3&&p.cash>=50&&await ask(p,'You are in jail. Pay 50M, or skip and roll for a double.','Pay 50M',p.cash>700)){p.cash-=50;p.jail=0;draw()}
    if(p.jail){
     const[a,b]=await roll(p);setDice(a,b);await sleep(650);sum=a+b;
     if(a==b){p.jail=0;log(p.name+' rolled a double and escaped!');await move(p,a+b)}
@@ -453,7 +463,7 @@ async function play(){
 function menu(view){
  $('menu')?.remove();paused=true;pub();
  const d=document.createElement('div');d.id='menu';
- const help='<ul><li>Stop the gauge to aim your roll.</li><li>Buy, build and take over cities. Landmarks need the full colour set.</li><li>Three doubles in a row sends you to jail.</li><li>Win with 3 full colour sets, a whole side, all 4 stations, as the last player left, or as the richest after 25 rounds.</li><li>If you can’t pay, choose what to sell or auto-sell the cheapest first.</li><li>Tap any tile to see its details, or a player to find them on the board.</li></ul>';
+ const help='<ul><li>Stop the gauge to aim your roll.</li><li>Buy, build and take over cities. Landmarks need the full colour set.</li><li>Three doubles in a row sends you to jail. In jail you can’t build or collect payments, and only a double or a Jail pass gets you out.</li><li>Win with 3 full colour sets, a whole side, all 4 stations, as the last player left, or as the richest when the rounds run out.</li><li>If you can’t pay, choose what to sell or auto-sell the cheapest first.</li><li>Tap any tile to see its details, or a player to find them on the board.</li></ul>';
  const body=view=='help'?`<h2>How to play</h2>${help}<button data-a="back">Back</button>`
   :view?`<h2>${view=='exit'?'Exit to main menu?':'Restart game?'}</h2><p>This game will be lost.</p><button class="go" data-a="yes-${view}">Yes</button><button data-a="back">No</button>`
   :'<h2>Paused</h2><button class="go" data-a="resume">Resume</button><button data-a="help">How to play</button><button data-a="restart">Restart game</button><button data-a="exit">Exit to main menu</button>';
@@ -462,7 +472,7 @@ function menu(view){
   const a=e.target.dataset.a;if(!a)return;
   if(a=='resume'){paused=false;d.remove();pub()}
   else if(a=='back')menu();
-  else if(a.startsWith('yes')){if(a=='yes-restart')try{sessionStorage.setItem('again',$('n').value+','+$('h').value+','+$('t').value)}catch(e){}location.reload()}
+  else if(a.startsWith('yes')){if(a=='yes-restart')try{sessionStorage.setItem('again',$('n').value+','+$('h').value+','+$('t').value+','+$('rl').value)}catch(e){}location.reload()}
   else menu(a);
  };
 }
@@ -505,7 +515,7 @@ $('start').onclick=()=>{
  $('players').onclick=e=>{const c=e.target.closest('.p');if(c)locate(+c.dataset.i)};
  setDice(5,3);last=performance.now();setInterval(tick,100);play();
 };
-try{const a=sessionStorage.getItem('again');if(a){sessionStorage.removeItem('again');[$('n').value,$('h').value,$('t').value]=a.split(',');$('start').onclick()}}catch(e){}
+try{const a=sessionStorage.getItem('again');if(a){sessionStorage.removeItem('again');[$('n').value,$('h').value,$('t').value,$('rl').value]=a.split(',');$('start').onclick()}}catch(e){}
 </script>
 <script>
 const URL_=location.href.split('#')[0];
@@ -541,8 +551,8 @@ const base={draw,tell,ask,pickTile,roll,turnPop,setDice};
 function pub(){
  if(!hosting||!net)return;
  const s=started?{g:1,n:P.length,t:turn,r:round,d:dice,u:sum,m:msg.slice(0,200),q,w:over,
-  l:left,tm:+$('t').value,z:paused||!!P[turn].flying,h:hist.slice(-30),c:card,
-  P:P.map(p=>[p.name,p.cash,p.pos,p.out?1:0,p.free?1:0,p.angel?1:0,p.remote||'',p.bot?1:0]),
+  l:left,tm:+$('t').value,rl:rounds(),z:paused||!!P[turn].flying,h:hist.slice(-30),c:card,
+  P:P.map(p=>[p.name,p.cash,p.pos,p.out?1:0,p.free?1:0,p.angel?1:0,p.remote||'',p.bot?1:0,p.jail?1:0]),
   T:tiles.map((t,i)=>t.o?[i,P.indexOf(t.o),t.lv,t.fest]:0).filter(Boolean)}
   :{g:0,n:+$('n').value,list:[[clean($('nm').value),1,''],...guests.map(g=>[g.name,g.ready?1:0,g.peer])]};
  net.presence({code,host:1,s}).catch(()=>{});
@@ -560,13 +570,15 @@ function remote(p,k,extra,def){
 ask=(p,text,yes,bot,no)=>p.remote?remote(p,'ask',{text,yes,no},1).then(v=>v===0):base.ask(p,text,yes,bot,no);
 pickTile=(p,text,list,forSale)=>p.remote?remote(p,'pick',{text,forSale,picks:list.map(t=>tiles.indexOf(t))},tiles.indexOf(list[0])).then(v=>list.find(t=>tiles.indexOf(t)===v)||list[0]):base.pickTile(p,text,list,forSale);
 const d6=()=>1+Math.random()*6|0;
-roll=p=>p.remote?remote(p,'roll',{},[d6(),d6()]).then(v=>Array.isArray(v)&&v.length==2&&v.every(n=>Number.isInteger(n)&&n>0&&n<7)?v:[d6(),d6()]):base.roll(p);
+// Friends have no roll bar on this turn, so they get a status line instead of the prompt.
+const rollHere=p=>{const v=base.roll(p);msg=p.name+' is rolling…';pub();return v};
+roll=p=>p.remote?remote(p,'roll',{},[d6(),d6()]).then(v=>Array.isArray(v)&&v.length==2&&v.every(n=>Number.isInteger(n)&&n>0&&n<7)?v:[d6(),d6()]):rollHere(p);
 turnPop=p=>p.remote?Promise.resolve():base.turnPop(p);
 
 let ready=false;
 function seats(list,n){
  n=Math.max(n,list.length);
- return `<div class="seats">${Array.from({length:n},(_,i)=>{const a=list[i];return `<div class="seat ${a?(a[1]?'ok':''):'empty'}" style="--c:${COL[i]}">${pawn(i)}<strong>${a?clean(a[0]):'Bot'}</strong><span>${!a?'Empty seat':i==0?'👑 Host':a[1]?'✓ Ready':'Not ready'}</span></div>`}).join('')}</div>`;
+ return `<div class="seats">${Array.from({length:n},(_,i)=>{const a=list[i];return `<div class="seat ${a?(a[1]?'ok':''):'empty'}" style="--c:${COL[i]}">${pawn(i,'face')}<strong>${a?clean(a[0]):'Bot'}</strong><span>${!a?'Empty seat':i==0?'👑 Host':a[1]?'✓ Ready':'Not ready'}</span></div>`}).join('')}</div>`;
 }
 function lobby(){
  const link=URL_+'#'+code,list=[[$('nm').value,1],...guests.map(g=>[g.name,g.ready])];
@@ -605,12 +617,12 @@ function onGuest(peers){
   if(seat<0)return say('This game has already started.');
   started=true;play=async()=>{};$('n').value=Math.min(6,s.n|0);guest=true;$('start').onclick();$('menuBtn').hidden=true;
  }
- P=s.P.map(a=>({name:clean(a[0]),cash:a[1]|0,pos:(a[2]|0)%N,out:!!a[3],free:a[4],angel:a[5],bot:!!a[7]}));
+ P=s.P.map(a=>({name:clean(a[0]),cash:a[1]|0,pos:(a[2]|0)%N,out:!!a[3],free:a[4],angel:a[5],bot:!!a[7],jail:a[8]}));$('rl').value=String(s.rl|0);
  $('t').value=String(s.tm|0);left=+s.l||0;held=!!s.z;
  tiles.forEach(t=>{if(t.price){t.o=null;t.lv=0;t.fest=1}});
  s.T.forEach(([i,o,lv,f])=>{const t=tiles[i];if(t&&t.price){t.o=P[o]||null;t.lv=lv&3;t.fest=+f||1}});
  turn=s.t|0;round=s.r|0;sum=s.u|0;over=!!s.w;
- const p=s.q,mine=p&&p.i===seat;
+ const p=s.q,mine=p&&p.i===seat;mySeat=seat;
  if(!mine||p.seq!==seen)clearPrompt();
  base.draw();
  hist=(s.h||[]).map(a=>[a[0]|0,a[1]|0,String(a[2]).slice(0,200)]);showHist();
