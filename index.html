@@ -129,19 +129,25 @@ button:disabled{opacity:.45;cursor:default}
  #board:not(.wide) .t{font-size:14px}#board:not(.wide) .big{font-size:17px}
  #log{font-size:15px}#hist{font-size:14px;max-width:640px}
 }
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;padding:10px}.tabs [aria-selected=true]{background:#d4af37;color:#1b1405}
+.card{background:var(--card);border:1px solid #d4af3788;border-radius:14px;padding:12px 14px;margin-bottom:10px}.card h3{margin:0 0 8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.opts label{display:flex;flex-direction:column;gap:4px}
+input{font:inherit;padding:8px;border-radius:8px;border:2px solid #d4af37;background:var(--sea);color:var(--ink);min-width:0}
+.join{display:flex;gap:8px}.join input{flex:1;letter-spacing:4px}.wideb{width:100%;padding:10px}
 </style>
 <main>
 <h1>Chasing Fortunes</h1>
 <div id="setup">
 <p>Buy cities, build them up, and take over your rivals. Win with 3 full colour sets, every city and station on one side, all 4 stations, by bankrupting everyone, or by being richest when the rounds run out. With unlimited rounds, play goes on until someone wins.</p>
-<p>5 or 6 players use a bigger 48-tile board.</p>
-<p><label>Players <select id="n"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-<label>Humans <select id="h"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-<label>Turn timer <select id="t"><option value="15">15s</option><option value="30" selected>30s</option><option value="60">60s</option><option value="0">Off</option></select></label>
-<label>Rounds <select id="rl"><option value="15">15</option><option value="25" selected>25</option><option value="50">50</option><option value="0">Unlimited</option></select></label></p>
-<button class="go" id="start">Start game on this device</button>
-<hr><h3>Play online</h3><p><input id="nm" maxlength="12" placeholder="Your name" aria-label="Your name" style="font:inherit;padding:6px;border-radius:8px"> <button id="host">Create room</button></p>
-<div id="lobby" aria-live="polite"></div>
+<div class="tabs" role="tablist"><button role="tab" id="tabS" aria-selected="true">📱 This device</button><button role="tab" id="tabO" aria-selected="false">🌐 Online</button></div>
+<section id="single" class="card"><h3>Play on this device</h3><p>Play solo against bots, or pass the device around.</p>
+<div class="opts"><label>Players <select id="n"><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label><label>Humans <select id="h"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label><label>Turn timer <select id="t"><option value="15">15s</option><option value="30" selected>30s</option><option value="60">60s</option><option value="0">Off</option></select></label><label>Rounds <select id="rl"><option value="15">15</option><option value="25" selected>25</option><option value="50">50</option><option value="0">Unlimited</option></select></label></div>
+<button class="go wideb" id="start">Start game</button></section>
+<section id="online" hidden>
+<div class="card"><label>Your name <input id="nm" maxlength="12" placeholder="Your name"></label></div>
+<div class="card" id="joinbox"><h3>Join a room</h3><div class="join"><input id="rc" maxlength="4" placeholder="Room code" aria-label="Room code" autocomplete="off" autocapitalize="off"><button class="go" id="join">Join</button></div></div>
+<div class="card" id="createbox"><h3>Create a room</h3><div class="opts"><label>Total players <select id="on"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></label><label>Bots <select id="ob"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><label>Turn timer <select id="ot"><option value="15">15s</option><option value="30" selected>30s</option><option value="60">60s</option><option value="0">Off</option></select></label><label>Rounds <select id="orl"><option value="15">15</option><option value="25" selected>25</option><option value="50">50</option><option value="0">Unlimited</option></select></label></div><p>5 or 6 players use the bigger board.</p><button class="go wideb" id="host">Create room</button></div>
+<div id="lobby" aria-live="polite"></div></section>
 </div>
 <div id="game" hidden><div id="top"><button id="menuBtn">☰ Menu</button><div id="players"></div></div><div id="board"></div></div>
 </main>
@@ -554,7 +560,7 @@ function pub(){
   l:left,tm:+$('t').value,rl:rounds(),z:paused||!!P[turn].flying,h:hist.slice(-30),c:card,
   P:P.map(p=>[p.name,p.cash,p.pos,p.out?1:0,p.free?1:0,p.angel?1:0,p.remote||'',p.bot?1:0,p.jail?1:0]),
   T:tiles.map((t,i)=>t.o?[i,P.indexOf(t.o),t.lv,t.fest]:0).filter(Boolean)}
-  :{g:0,n:+$('n').value,list:[[clean($('nm').value),1,''],...guests.map(g=>[g.name,g.ready?1:0,g.peer])]};
+  :{g:0,n:+$('on').value,f:slots(),list:[[clean($('nm').value),1,''],...guests.map(g=>[g.name,g.ready?1:0,g.peer])]};
  net.presence({code,host:1,s}).catch(()=>{});
 }
 draw=()=>{base.draw();pub()};
@@ -576,33 +582,43 @@ roll=p=>p.remote?remote(p,'roll',{},[d6(),d6()]).then(v=>Array.isArray(v)&&v.len
 turnPop=p=>p.remote?Promise.resolve():base.turnPop(p);
 
 let ready=false;
+const slots=()=>+$('on').value-1-+$('ob').value;
 function seats(list,n){
- n=Math.max(n,list.length);
- return `<div class="seats">${Array.from({length:n},(_,i)=>{const a=list[i];return `<div class="seat ${a?(a[1]?'ok':''):'empty'}" style="--c:${COL[i]}">${pawn(i,'face')}<strong>${a?clean(a[0]):'Bot'}</strong><span>${!a?'Empty seat':i==0?'👑 Host':a[1]?'✓ Ready':'Not ready'}</span></div>`}).join('')}</div>`;
+ const f=list.length;
+ return `<div class="seats">${Array.from({length:n},(_,i)=>{const a=list[i];return `<div class="seat ${a?(a[1]?'ok':''):'empty'}" style="--c:${COL[i]}">${pawn(i,'face')}<strong>${a?clean(a[0]):i<n-bots?'Open':'Bot'}</strong><span>${!a?(i<n-bots?'Waiting for friend':'Computer'):i==0?'👑 Host':a[1]?'✓ Ready':'Not ready'}</span></div>`}).join('')}</div>`;
+}
+let bots=0;
+function limitBots(){
+ const max=+$('on').value-2;
+ [...$('ob').options].forEach(o=>o.disabled=o.hidden=+o.value>max);
+ if(+$('ob').value>max)$('ob').value=max;
+ bots=+$('ob').value;
 }
 function lobby(){
+ limitBots();
  const link=URL_+'#'+code,list=[[$('nm').value,1],...guests.map(g=>[g.name,g.ready])];
  const all=guests.length&&guests.every(g=>g.ready),done=guests.filter(g=>g.ready).length;
- $('lobby').innerHTML=`<p>Room <b class="code">${code.slice(2)}</b></p><input readonly value="${link}" style="width:100%"><p><button id="copy">Copy link</button></p>${seats(list,+$('n').value)}<p>${guests.length?done+' of '+guests.length+' friends ready':'Waiting for friends to join…'}</p><button class="go" id="begin" ${all?'':'disabled'}>Start online game</button>`;
+ $('lobby').innerHTML=`<p>Room code <b class="code">${code.slice(2)}</b></p><input readonly value="${link}" style="width:100%"><p><button id="copy">Copy link</button></p>${seats(list,+$('on').value)}<p>${guests.length?done+' of '+guests.length+' friends ready. Open seats become bots.':'Waiting for friends to join…'}</p><button class="go wideb" id="begin" ${all?'':'disabled'}>Start online game</button>`;
  $('copy').onclick=()=>{$('lobby').querySelector('input').select();navigator.clipboard?.writeText(link).catch(()=>{});$('copy').textContent='Copied (or press Ctrl+C)'};
  $('begin').onclick=()=>{
   if(!guests.length||!guests.every(g=>g.ready))return;
-  $('n').value=Math.max(+$('n').value,guests.length+1);$('h').value=1;
+  $('n').value=$('on').value;$('h').value=1;$('t').value=$('ot').value;$('rl').value=$('orl').value;
   started=true;$('start').onclick();
   P[0].name=clean($('nm').value);
-  guests.slice(0,P.length-1).forEach((g,i)=>Object.assign(P[i+1],{bot:false,remote:g.peer,name:g.name}));
+  guests.forEach((g,i)=>Object.assign(P[i+1],{bot:false,remote:g.peer,name:g.name}));
   draw();
  };
 }
 function guestLobby(s){
  const i=s.list.findIndex(a=>a[2]===me);
- if(i<0)return say(s.list.length>5?'This room is full.':'Joining…');
- $('lobby').innerHTML=seats(s.list,s.n|0)+`<button class="go" id="rdy">${ready?'Not ready':'I’m ready'}</button><p>${ready?'Waiting for the host to start.':'Tap when you’re ready.'}</p>`;
+ if(i<0)return say(s.list.length>(s.f|0)?'This room is full.':'Joining…');
+ bots=(s.n|0)-1-(s.f|0);
+ $('lobby').innerHTML=seats(s.list,s.n|0)+`<button class="go wideb" id="rdy">${ready?'Not ready':'I’m ready'}</button><p>${ready?'Waiting for the host to start.':'Tap when you’re ready.'}</p>`;
  $('rdy').onclick=()=>{ready=!ready;net.presence({ready}).catch(()=>{});guestLobby(s)};
 }
 function onHost(peers){
  const here=peers.filter(x=>!x.sameTab&&x.presence.code===code&&!x.presence.host);
- if(!started){guests=here.slice(0,5).map(x=>({peer:x.peer,name:clean(x.presence.name),ready:x.presence.ready===true}));lobby();pub();return}
+ if(!started){guests=here.slice(0,slots()).map(x=>({peer:x.peer,name:clean(x.presence.name),ready:x.presence.ready===true}));lobby();pub();return}
  P.forEach(p=>{if(p.remote&&!here.some(x=>x.peer===p.remote)){const was=p.remote;p.remote=null;p.bot=true;p.name+=' (bot)';if(pend&&pend.peer===was)pend.done(pend.def);draw()}});
  const x=pend&&here.find(x=>x.peer===pend.peer),a=x&&x.presence.act;
  if(a&&a.seq===pend.seq)pend.done(a.v);
@@ -645,11 +661,22 @@ async function connect(){
  say('Connecting…');
  net=await makeNet(hosting,code).catch(()=>null);
  if(!net){say('Could not connect. Check your internet and reload.');return}
- const fail=()=>say('Connection lost or not allowed. Reload to try again.');
+ const fail=()=>{say(hosting?'Connection problem. Reload to try again.':'Room not found or connection lost. Check the code and try again.');$('join').disabled=false};
  if(!hosting)net.presence({code,name:clean($('nm').value)}).catch(fail);
  net.onPeers(c=>(hosting?onHost:onGuest)(c.peers),fail);
 }
-$('host').onclick=()=>{hosting=true;code='r-'+Math.random().toString(36).slice(2,6);$('host').disabled=true;connect()};
-$('n').addEventListener?.('change',()=>{if(hosting&&net&&!started){lobby();pub()}});
-if(/^r-[a-z0-9]{4}$/.test(code)){$('host').textContent='Join room';$('host').onclick=()=>{$('host').disabled=true;connect()}}
+function tab(on){
+ $('single').hidden=on;$('online').hidden=!on;
+ $('tabS').setAttribute('aria-selected',!on);$('tabO').setAttribute('aria-selected',on);
+}
+$('tabS').onclick=()=>tab(false);$('tabO').onclick=()=>tab(true);
+$('host').onclick=()=>{hosting=true;code='r-'+Math.random().toString(36).slice(2,6).padEnd(4,'0');$('host').hidden=true;$('joinbox').hidden=true;$('tabS').disabled=true;history.replaceState(null,'',location.pathname);connect()};
+$('join').onclick=()=>{
+ const v=$('rc').value.trim().toLowerCase();
+ if(!/^[a-z0-9]{4}$/.test(v))return say('Enter the 4-character room code.');
+ hosting=false;code='r-'+v;$('join').disabled=true;$('createbox').hidden=true;connect();
+};
+['on','ob','ot','orl'].forEach(id=>$(id).onchange=()=>{limitBots();if(hosting&&net&&!started){lobby();pub()}});
+limitBots();
+if(/^r-[a-z0-9]{4}$/.test(code)){$('rc').value=code.slice(2);tab(true);$('createbox').hidden=true}
 </script>
