@@ -189,6 +189,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:2px solid #d4af37;backgr
 <button class="go wideb" id="start">Start game</button></section>
 <section id="online" hidden>
 <div class="card" id="namebox"><label>Your name <input id="nm" maxlength="12" placeholder="Your name"></label></div>
+<div class="card" id="lanbox" hidden><h3>📶 Games on this Wi-Fi</h3><div class="list" id="lanlist"></div></div>
 <div class="card" id="joinbox"><h3>Join a room</h3><div class="join"><input id="rc" maxlength="4" placeholder="Room code" aria-label="Room code" autocomplete="off" autocapitalize="off"><button class="go" id="join">Join</button></div></div>
 <div class="card" id="createbox"><h3>Create a room</h3><div class="opts"><label>Total players <select id="on"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></label><label>Turn timer <select id="ot"><option value="15">15s</option><option value="30" selected>30s</option><option value="60">60s</option><option value="0">Off</option></select></label><label>Rounds <select id="orl"><option value="15">15</option><option value="25" selected>25</option><option value="50">50</option><option value="0">Unlimited</option></select></label></div><label id="fillrow"><input type="checkbox" id="fill" checked> Fill empty seats with bots</label><p>5 or 6 players use the bigger board.</p><button class="go wideb" id="host">Create room</button></div>
 <div id="lobby" aria-live="polite"></div><button id="leave" class="wideb" hidden></button></section>
@@ -576,35 +577,151 @@ try{const a=sessionStorage.getItem('again');if(a){sessionStorage.removeItem('aga
 </script>
 <script>
 const URL_=location.href.split('#')[0];
-// Same presence()/onPeers() shape the game expects, over PeerJS. The host relays everything.
-function makeNet(hosting,code){
+// Optional TURN relay, for players whose networks block a direct connection (common on mobile data).
+// Paste entries from a TURN provider, e.g. {urls:'turn:host:3478',username:'...',credential:'...'}
+const TURN=[];
+// Set when the page is served by lan-server.py (same Wi-Fi play, no internet needed).
+let LAN=null;
+const lanReady=fetch('lan/ping',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.lan===1)LAN=d}).catch(()=>{});
+function myId(){
+ let id='';try{id=sessionStorage.getItem('cfid')||''}catch(e){}
+ if(!id){id='cf-'+Math.random().toString(36).slice(2,12);try{sessionStorage.setItem('cfid',id)}catch(e){}}
+ return id;
+}
+// Both transports have the same presence()/onPeers() shape the game expects. The host relays everything.
+function makeLanNet(hosting,code,status){
  return new Promise((ok,no)=>{
-  if(!window.Peer)return no(new Error('PeerJS did not load'));
-  const room='chasing-fortunes-'+code;
-  let saved='';try{saved=sessionStorage.getItem('cfid')||'';if(!saved){saved='cf-'+Math.random().toString(36).slice(2,12);sessionStorage.setItem('cfid',saved)}}catch(e){}
-  const peer=hosting?new Peer(room):saved?new Peer(saved):new Peer();let tries=0;
-  const retry=()=>{if(peer.destroyed)return;if(++tries>10)return lost();say('Reconnecting…');later(()=>{if(peer.disconnected)peer.reconnect();wire(peer.connect(room,{reliable:true}))},2000)};
-  navigator.wakeLock?.request('screen').catch(()=>{});
-  peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()});
-  const self={sameTab:true,peer:'',presence:{}},others=new Map(),conns=new Map();
-  let listener=()=>{},lost=()=>{};
+  const id=hosting?'host-'+code:myId(),others=new Map(),self={sameTab:true,peer:id,presence:{}};
+  let listener=()=>{},lost=()=>{},es=null,opened=false,closed=false,busy=false,dirty=false,down=0;
   const fire=()=>listener({peers:[self,...others.values()]});
+  const post=body=>fetch('lan/send',{method:'POST',body:JSON.stringify({room:code,id,...body}),keepalive:!!body.leave});
+  // One request at a time, always with the newest state, so updates cannot arrive out of order.
+  const flush=async()=>{
+   if(busy||!dirty||closed||!opened)return;busy=true;dirty=false;
+   try{if(!(await post({p:self.presence})).ok)dirty=true}catch(e){dirty=true}
+   busy=false;if(dirty)later(flush,500);
+  };
   const api={
-   close(){peer.destroy()},
-   presence(p){Object.assign(self.presence,p);conns.forEach(c=>c.open&&c.send(self.presence));if(!hosting)fire();return Promise.resolve()},
+   close(){if(closed)return;closed=true;es?.close();post({leave:1}).catch(()=>{})},
+   presence(p){Object.assign(self.presence,p);dirty=true;flush();if(!hosting)fire();return Promise.resolve()},
    onPeers(f,err){listener=f;lost=err||lost;fire()}
   };
+  const open=()=>{
+   es=new EventSource(`lan/events?room=${code}&id=${id}&host=${hosting?1:0}`);
+   es.onopen=()=>{down=0;dirty=true;if(!opened){opened=true;ok(api)}flush()};
+   es.onmessage=e=>{
+    const d=JSON.parse(e.data);
+    if(d.gone){
+     others.delete(d.gone);fire();
+     // Give the host 15 seconds to come back before ending the game for this player.
+     if(!hosting){status('The host disconnected. Waiting…');later(()=>{if(!closed&&!others.size){api.close();lost('gone')}},15000)}
+    }
+    else if(d.from){const x=d.p,v=hosting?{name:x.name,ready:x.ready,act:x.act,code:x.code}:x;others.set(d.from,{sameTab:false,peer:d.from,presence:v});fire()}
+   };
+   es.onerror=()=>{
+    if(closed)return;
+    if(!opened){closed=true;es.close();return no(new Error('LAN server unreachable'))}
+    if(++down>20){closed=true;es.close();return lost()}
+    status('Reconnecting…');
+    if(es.readyState===2){es.close();later(open,1500)}
+   };
+  };
+  const beat=()=>later(()=>{if(closed)return;if(opened)post({}).catch(()=>{});beat()},4000);
+  open();beat();
+ });
+}
+function makeNet(hosting,code,status,fresh){
+ if(LAN)return makeLanNet(hosting,code,status);
+ return new Promise((ok,no)=>{
+  if(!window.Peer)return no(new Error('PeerJS did not load'));
+  const room='chasing-fortunes-'+code,opts=TURN.length?{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},...TURN]}}:{};
+  let peer,opened=false,closed=false,takenTries=0;
+  const self={sameTab:true,peer:'',presence:{}},others=new Map(),conns=new Map(),seen=new Map();
+  let listener=()=>{},lost=()=>{};
+  const fire=()=>listener({peers:[self,...others.values()]});
+  const send=(c,d)=>{try{if(c.open)c.send(d)}catch(e){}};
+  const api={
+   close(){closed=true;peer.destroy()},
+   presence(p){Object.assign(self.presence,p);conns.forEach(c=>send(c,self.presence));if(!hosting)fire();return Promise.resolve()},
+   onPeers(f,err){listener=f;lost=err||lost;fire()}
+  };
+  // Guest side: keep trying to reach the host, with a time limit on every attempt.
+  let attempt=null,tries=0,linked=false;
+  const MAX=12;
+  const dial=()=>{
+   if(closed||attempt||conns.size)return;
+   if(++tries>MAX){closed=true;return lost(linked?'gone':'unreachable')}
+   status(linked?'Reconnecting…':`Connecting to the host… (try ${tries} of ${MAX})`);
+   if(peer.disconnected){peer.reconnect();return later(dial,2000)}
+   const c=peer.connect(room,{reliable:true});
+   if(!c)return later(dial,2000);
+   attempt=c;wire(c);
+   later(()=>{if(attempt===c&&!c.open){attempt=null;c.close();dial()}},10000);
+  };
+  const forget=c=>{
+   if(conns.get(c.peer)!==c)return;
+   conns.delete(c.peer);others.delete(c.peer);seen.delete(c.peer);fire();
+   if(!hosting)later(dial,1000);
+  };
   const wire=c=>{
-   c.on('open',()=>{tries=0;conns.set(c.peer,c);c.send(self.presence)});
+   c.on('open',()=>{
+    if(attempt===c)attempt=null;
+    tries=0;linked=true;conns.get(c.peer)?.close();conns.set(c.peer,c);seen.set(c.peer,Date.now());send(c,self.presence);
+   });
    c.on('data',d=>{
     if(!d||typeof d!='object')return;
+    seen.set(c.peer,Date.now());
+    if(d.hb)return;
     const x=hosting?{name:d.name,ready:d.ready,act:d.act,code:d.code}:d;
     others.set(c.peer,{sameTab:false,peer:c.peer,presence:x});fire();
    });
-   c.on('close',()=>{if(conns.get(c.peer)!==c)return;conns.delete(c.peer);others.delete(c.peer);fire();if(!hosting)retry()});
+   c.on('close',()=>forget(c));
+   c.on('error',()=>{c.close();forget(c)});
   };
-  peer.on('open',id=>{self.peer=id;if(hosting)peer.on('connection',wire);else wire(peer.connect(room,{reliable:true}));ok(api)});
-  peer.on('error',e=>{if(tries&&tries<=10&&e.type!=='unavailable-id')return retry();if(e.type==='unavailable-id')try{sessionStorage.removeItem('cfid')}catch(x){}no(e);lost()});
+  // A dropped phone often sends no "close", so ping and drop links that have gone silent.
+  let lastBeat=Date.now();
+  const beat=()=>later(()=>{
+   if(closed)return;
+   const now=Date.now(),slept=now-lastBeat>15000;lastBeat=now;
+   conns.forEach((c,id)=>{
+    if(slept)seen.set(id,now);
+    if(now-seen.get(id)>30000){c.close();forget(c)}else send(c,{hb:1});
+   });
+   beat();
+  },5000);
+  const start=id=>{
+   peer=id?new Peer(id,opts):new Peer(opts);
+   const mine=peer;
+   peer.on('open',pid=>{
+    self.peer=pid;
+    if(opened)return; // the signalling server came back
+    opened=true;
+    if(!hosting)dial();
+    ok(api);
+   });
+   if(hosting)peer.on('connection',wire);
+   peer.on('disconnected',()=>later(()=>{if(!closed&&peer===mine&&!peer.destroyed&&peer.disconnected)peer.reconnect()},2000));
+   peer.on('error',e=>{
+    if(closed||peer!==mine)return;
+    if(!hosting&&e.type==='peer-unavailable'){attempt=null;status('Host not found yet. The host must keep the game open on screen.');return later(dial,2500)}
+    if(!opened){
+     // After a reload the server may still hold our old ID for a few seconds.
+     if(!hosting&&e.type==='unavailable-id'){
+      peer.destroy();
+      if(++takenTries<4)return later(()=>start(id),2000);
+      try{sessionStorage.removeItem('cfid')}catch(x){}
+      return start(myId());
+     }
+     closed=true;peer.destroy();return no(e);
+    }
+    // Losing the signalling server does not break links that are already open.
+   });
+  };
+  document.addEventListener('visibilitychange',()=>{if(!closed&&!document.hidden&&peer.disconnected&&!peer.destroyed)peer.reconnect()});
+  navigator.wakeLock?.request('screen').catch(()=>{});
+  start(hosting?room:myId());
+  later(()=>{if(!opened&&!closed){closed=true;peer.destroy();no(new Error('timeout'))}},20000);
+  beat();
  });
 }
 let net=null,code=location.hash.slice(1),hosting=false,pend=null,seq=0,q=null,dice=[5,3],msg='',guests=[],started=false,seen=0,me='';
@@ -651,7 +768,7 @@ function seats(list,n){
 }
 let bots=0;
 function lobby(){
- const link=URL_+'#'+code,list=[[$('nm').value,1],...guests.map(g=>[g.name,g.ready])];
+ const link=(LAN?LAN.url:URL_)+'#'+code,list=[[$('nm').value,1],...guests.map(g=>[g.name,g.ready])];
  const all=guests.length&&guests.every(g=>g.ready),done=guests.filter(g=>g.ready).length;
  $('lobby').innerHTML=`<p>Room code <b class="code">${code.slice(2)}</b></p><input readonly value="${link}" style="width:100%"><p><button id="copy">Copy link</button></p>${(fillOn=$('fill').checked,seats(list,+$('on').value))}<p>${guests.length?done+' of '+guests.length+' friends ready. '+(fillOn?'Empty seats become bots.':'No bots in this game.'):'Waiting for friends to join…'}</p><button class="go wideb" id="begin" ${all?'':'disabled'}>Start online game</button>`;
  $('copy').onclick=()=>{$('lobby').querySelector('input').select();navigator.clipboard?.writeText(link).catch(()=>{});$('copy').textContent='Copied (or press Ctrl+C)'};
@@ -730,13 +847,18 @@ async function answer(p,mine){
 }
 async function connect(){
  say('Connecting…');
- net=await makeNet(hosting,code).catch(()=>null);
- if(!net){say('Could not connect. Check your internet and reload.');return}
- const fail=()=>{say(hosting?'Connection problem. Reload to try again.':'Room not found or connection lost. Check the code and try again.');$('join').disabled=false;if(!hosting&&started)hostGone()};
- if(!hosting)net.presence({code,name:clean($('nm').value)}).catch(fail);
+ await lanReady;
+ net=await makeNet(hosting,code,t=>{say(t);if(started)base.tell(t)}).catch(()=>null);
+ if(!net){say('Could not connect. Check your '+(LAN?'Wi-Fi and that the LAN server is running':'internet')+', then reload.');$('join').disabled=false;return}
+ const fail=why=>{
+  say(why==='unreachable'?'Could not reach the host. Check the room code and keep the host’s screen on. If you are on different networks, try the same Wi-Fi or a phone hotspot, then reload.':'Connection lost. Reload to try again.');
+  $('join').disabled=false;if(!hosting&&started)hostGone();
+ };
+ if(!hosting)net.presence({code,name:clean($('nm').value)}).catch(()=>{});
  net.onPeers(c=>(hosting?onHost:onGuest)(c.peers),fail);
 }
 function leave(){net?.close();history.replaceState(null,'',location.pathname);location.reload()}
+addEventListener('pagehide',()=>{if(LAN)net?.close()});
 // Two taps, so nobody drops out by accident.
 const leaveAsk=b=>{let armed=false;return()=>{if(armed)return leave();armed=true;b.textContent='Tap again to leave'}};
 function entered(){$('namebox').hidden=true;const b=$('leave');b.hidden=false;b.textContent=hosting?'✕ Close room':'✕ Leave room';b.onclick=leaveAsk(b)}
@@ -773,8 +895,26 @@ $('host').onclick=()=>{hosting=true;code='r-'+Math.random().toString(36).slice(2
 $('join').onclick=()=>{
  const v=$('rc').value.trim().toLowerCase();
  if(!/^[a-z0-9]{4}$/.test(v))return say('Enter the 4-character room code.');
- hosting=false;code='r-'+v;$('join').disabled=true;$('createbox').hidden=true;entered();connect();
+ hosting=false;code='r-'+v;$('join').disabled=true;history.replaceState(null,'','#'+code);$('createbox').hidden=true;entered();connect();
 };
 ['on','ot','orl','fill'].forEach(id=>$(id).onchange=()=>{if(hosting&&net&&!started){lobby();pub()}});
+lanReady.then(()=>{
+ if(!LAN)return;
+ $('tabO').textContent='📶 Same Wi-Fi';
+ const scan=async()=>{
+  const busy=hosting||$('join').disabled;$('lanbox').hidden=busy;
+  if(!busy)try{
+   const list=await(await fetch('lan/rooms',{cache:'no-store'})).json();
+   const key=JSON.stringify(list);
+   if($('lanlist').dataset.key!==key){
+    $('lanlist').dataset.key=key;
+    $('lanlist').replaceChildren(...list.map(r=>{const b=document.createElement('button');b.textContent=`${clean(r.name)}’s game · ${r.players|0}/${r.max|0} players · Join`;b.onclick=()=>{$('rc').value=r.code;$('join').click();$('lanbox').hidden=true};return b}));
+    if(!list.length)$('lanlist').textContent='No games yet. Create a room, or wait for a friend to.';
+   }
+  }catch(e){}
+  if(!started)setTimeout(scan,2000);
+ };
+ scan();
+});
 if(/^r-[a-z0-9]{4}$/.test(code)){$('rc').value=code.slice(2);tab(true);$('createbox').hidden=true}
 </script>
