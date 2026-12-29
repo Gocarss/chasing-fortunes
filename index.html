@@ -166,6 +166,18 @@ input{font:inherit;padding:8px;border-radius:8px;border:2px solid #d4af37;backgr
 .t[data-p]::after{white-space:pre;text-align:center;line-height:1.15}
 .t[data-p]>span:last-child{position:absolute;top:1px;left:0;right:0}
 @media(max-width:599px){#board:not(.wide){grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));aspect-ratio:1/1.3}}
+#skip{margin-bottom:6px}
+#board .t .art{height:26px;flex:none}#board .t:not(.own) .art{display:none}
+.list{display:flex;flex-direction:column;gap:6px;padding:0 12px 10px;text-align:left}.list button{text-align:left}
+#result{position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:15;padding:16px}
+#result .card{width:min(360px,100%);max-height:90vh;overflow:auto;text-align:center}#result ol{list-style:none;padding:0}
+#result li{display:flex;gap:10px;align-items:center;border-left:8px solid;border-radius:10px;background:#0004;padding:6px 10px;margin:6px 0;text-align:left}
+#result li span{flex:1}#result em{font-style:normal}#result .wideb{margin-top:6px}
+@media(max-width:599px){#board.wide{min-width:640px;width:640px;height:auto;min-height:0;aspect-ratio:1/1.15}#board.wide .t{font-size:8.5px;letter-spacing:-.3px}#board.wide #mid{font-size:14px;position:sticky;left:52px;justify-self:start;width:calc(100vw - 112px);box-sizing:border-box;grid-template-columns:minmax(0,1fr)}#board.wide #mid>*{max-width:100%!important;min-width:0!important;box-sizing:border-box}main:has(.wide) .p .face,main:has(.wide) .p small{display:none}#board.wide .t .art{height:18px}}
+@media(max-width:599px){#board.wide.tall{min-width:0;width:100%;height:auto;aspect-ratio:9/16.5}#board.wide.tall .t{font-size:clamp(6.5px,1.75vw,9px)}#board.wide.tall #mid{position:static;width:auto;justify-self:stretch;justify-content:flex-start;overflow:auto}}
+#rot{display:none;position:sticky;left:0;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid #d4af37;border-radius:10px;padding:6px 10px;margin-bottom:6px}#rot button{padding:2px 8px}
+@media(max-width:599px) and (orientation:portrait){main:has(.wide) #rot{display:flex}}
+@media(orientation:landscape) and (max-height:500px){#board.wide{min-width:0;width:100%;height:auto;min-height:0;aspect-ratio:13/10}#board.wide .t{font-size:8.5px}#board.wide #mid{font-size:13px;overflow:auto;justify-content:flex-start}main:has(.wide) .p .face,main:has(.wide) .p small{display:none}}
 </style>
 <main>
 <h1>Chasing Fortunes</h1>
@@ -181,13 +193,13 @@ input{font:inherit;padding:8px;border-radius:8px;border:2px solid #d4af37;backgr
 <div class="card" id="createbox"><h3>Create a room</h3><div class="opts"><label>Total players <select id="on"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></label><label>Turn timer <select id="ot"><option value="15">15s</option><option value="30" selected>30s</option><option value="60">60s</option><option value="0">Off</option></select></label><label>Rounds <select id="orl"><option value="15">15</option><option value="25" selected>25</option><option value="50">50</option><option value="0">Unlimited</option></select></label></div><label id="fillrow"><input type="checkbox" id="fill" checked> Fill empty seats with bots</label><p>5 or 6 players use the bigger board.</p><button class="go wideb" id="host">Create room</button></div>
 <div id="lobby" aria-live="polite"></div><button id="leave" class="wideb" hidden></button></section>
 </div>
-<div id="game" hidden><div id="top"><button id="menuBtn">☰ Menu</button><div id="players"></div></div><div id="board"></div></div>
+<div id="game" hidden><div id="top"><button id="menuBtn">☰ Menu</button> <button id="skip">⏩ Skip</button><div id="players"></div></div><div id="rot"><span>📱↻ Rotate your phone for a better view, or swipe to see more.</span><button aria-label="Close tip" onclick="this.parentNode.remove()">✕</button></div><div id="board"></div></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script>
 // Timers run in a worker so the game keeps its pace when the host's tab is in the background.
 const later=(()=>{try{const w=new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])']))),m=new Map();let id=0;w.onmessage=e=>{m.get(e.data)?.();m.delete(e.data)};return(f,ms)=>{m.set(++id,f);w.postMessage([id,ms])}}catch(e){return(f,ms)=>setTimeout(f,ms)}})();
-const $=id=>document.getElementById(id),sleep=async ms=>{await new Promise(r=>later(r,ms));while(paused)await new Promise(r=>later(r,200))};
+const $=id=>document.getElementById(id),sleep=async ms=>{await new Promise(r=>later(r,fast?Math.min(ms,60):ms));while(paused)await new Promise(r=>later(r,200))};
 let paused=false;
 const COL=['#f0607a','#58a6ff','#3fcf8e','#c58bff','#ffb454','#4de1e1'],GC=['#8c5a3c','#1f7a8c','#8e3b6f','#b8661f','#9b2335','#a8861d','#1e7a52','#34479c','#5b4b8a','#2f6f6a','#7d4f2a','#6b2d5c'];
 // avatars/1.webp to 6.webp follow the seat colours in COL. Add 'face' for the larger square portrait.
@@ -199,7 +211,7 @@ let tiles=[],P=[],turn=0,round=1,over=false,k=0,sum=7;
 const prop=(n,kind,icon,price,side)=>({n,kind,icon,price,side,lv:0,o:null,fest:1});
 function setup(big){
  N=big?48:32;S=N/4;k=0;tiles=[];
- const names=big?'Ambon,Kupang,Ternate,Jayapura,Sorong,Manokwari,Manado,Gorontalo,Palu,Kendari,Bima,Mataram,Tarakan,Makassar,Pontianak,Samarinda,Balikpapan,Jambi,Bogor,Padang,Palembang,Batam,Denpasar,Medan,Malang,Bandung,Surabaya,Jakarta':'Ambon,Kupang,Jayapura,Sorong,Manado,Palu,Kendari,Mataram,Makassar,Pontianak,Bogor,Samarinda,Balikpapan,Palembang,Batam,Medan,Malang,Semarang,Surabaya,Jakarta';
+ const names=big?'Jayapura,Sorong,Manokwari,Ambon,Ternate,Kupang,Bima,Manado,Gorontalo,Palu,Kendari,Makassar,Mataram,Denpasar,Pontianak,Samarinda,Balikpapan,Jambi,Palembang,Padang,Medan,Bogor,Malang,Semarang,Yogyakarta,Bandung,Surabaya,Jakarta':'Ambon,Sorong,Jayapura,Kupang,Mataram,Manado,Palu,Makassar,Pontianak,Balikpapan,Palembang,Batam,Medan,Bogor,Malang,Semarang,Yogyakarta,Bandung,Surabaya,Jakarta';
  cities=names.split(',');
  for(let i=0;i<N;i++){
   const o=i%S,side=i/S|0,util=(big?o==8:o==2)&&(side==1||side==2);
@@ -238,7 +250,7 @@ function art(t){
  if(!t.city)return '';
  const c=t.o?COL[P.indexOf(t.o)]:'#9aa9';
  const shape=[`<path d="M17 15V2h2l8 4-8 4v5z"/>`,`<path d="M10 8l10-7 10 7h-3v7H13V8z"/>`,`<path d="M8 15V5h9v10zm12 0V1h11v14z"/>`,`<path fill="#ffc21f" d="M20 0l3 6h-2l3 5h-2l4 4H14l4-4h-2l3-5h-2z"/>`][t.lv];
- return `<svg class="art" viewBox="0 0 40 16" fill="${c}">${t.o?shape:''}</svg>`;
+ return `<svg class="art" viewBox="7 0 26 16" fill="${c}">${t.o?shape:''}</svg>`;
 }
 function setDice(a,b){
  const on=['4','26','246','0268','02468','023568'],d=$('dice');
@@ -271,7 +283,7 @@ let mySeat=-1;
 const myTurn=()=>!over&&(guest?turn===mySeat:!P[turn].bot&&!P[turn].remote);
 function draw(){
  $('players').style.cssText=`--n:${P.length};--m:${P.length==4?2:Math.min(3,P.length)}`;clock();here();
- $('players').innerHTML=P.map((p,i)=>`<div class="p ${i==turn?'on':''} ${p.out?'out':''}" data-i="${i}" title="Find ${p.name} on the board" style="--c:${COL[i]}">${pawn(i,'face')}<div><b>${p.name}</b>${i==turn&&!p.bot&&!p.out&&+$('t').value?`<span class="bar"><i style="width:${left/$('t').value*100}%;background:${left<=5?'#ff7a85':''}"></i></span>`:''}${p.out?'Bankrupt':p.cash+'M'+(p.free?' 🔑':'')+(p.angel?' 👼':'')+`<small>${p.jail?'🔒 In jail':'📍 '+tiles[p.pos].n}</small>`}</div></div>`).join('');
+ $('players').innerHTML=P.map((p,i)=>`<div class="p ${i==turn?'on':''} ${p.out?'out':''}" data-i="${i}" title="See ${p.name}’s properties" style="--c:${COL[i]}">${pawn(i,'face')}<div><b>${p.name}</b>${i==turn&&!p.bot&&!p.out&&+$('t').value?`<span class="bar"><i style="width:${left/$('t').value*100}%;background:${left<=5?'#ff7a85':''}"></i></span>`:''}${p.out?'Bankrupt':p.cash+'M'+(p.free?' 🔑':'')+(p.angel?' 👼':'')+`<small>${p.jail?'🔒 In jail':'📍 '+tiles[p.pos].n}</small>`}</div></div>`).join('');
  P.forEach((p,i)=>{
   const d=p.cash-(p.last??p.cash);p.last=p.cash;
   if(d){const r=$('players').children[i].getBoundingClientRect();fx('float',`left:${r.left+8}px;top:${r.top+24}px;color:${d>0?'#5fe3a1':'#ff7a85'}`,(d>0?'+':'')+d+'M')}
@@ -334,7 +346,7 @@ function check(){
   if([0,1,2,3].some(s=>tiles.every(t=>!t.price||t.kind=='U'||t.side!=s||t.o===p))){w=p;why='owns a whole side'}
  }
  if(!w&&rounds()&&round>rounds()){const worth=p=>p.cash+owned(p).reduce((s,t)=>s+value(t),0);w=alive.sort((a,b)=>worth(b)-worth(a))[0];why='is the richest after '+rounds()+' rounds'}
- if(w){over=true;draw();for(let i=0;i<90;i++)fx('confetti',`left:${Math.random()*100}vw;background:${GC[i%8]};animation-delay:${Math.random()}s`);log('🏆 '+w.name+' '+why+'!');$('act').innerHTML='<button class="go" onclick="location.reload()">Play again</button>'}
+ if(w){over=true;draw();for(let i=0;i<90;i++)fx('confetti',`left:${Math.random()*100}vw;background:${GC[i%8]};animation-delay:${Math.random()}s`);winner=P.indexOf(w);reason=why;log('🏆 '+w.name+' '+why+'!');results();$('act').innerHTML='<button class="go" onclick="location.reload()">Play again</button>'}
  return over;
 }
 async function land(p){
@@ -378,7 +390,9 @@ function turnPop(p){
  return new Promise(r=>b.onclick=()=>{d.remove();r()});
 }
 // Browsers pause animations in hidden tabs. Don't let that freeze an online game while the host looks elsewhere.
-const finish=(a,ms)=>Promise.race([a.finished,new Promise(r=>later(r,ms+200))]);
+let fast=false,winner=0,reason='';
+const running=new Set();let skipTurn=-1;
+const finish=(a,ms)=>fast?(a.finish?.(),Promise.resolve()):(running.add(a),a.finished.finally?.(()=>running.delete(a)),Promise.race([a.finished,new Promise(r=>later(r,ms+200))]));
 async function move(p,n,dir=1){
  const e=document.createElement('div'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  e.id='hopper';e.innerHTML=pawn(P.indexOf(p));document.body.append(e);p.flying=1;draw();
@@ -405,7 +419,7 @@ async function buildAny(p,text){
   const c=await pickTile(p,'Tap the city to build on.',list);p.cash-=cost(c);c.lv++;log(p.name+' built in '+c.n+'.');draw();await sleep(600);
  }
 }
-const REG={Maluku:'Ambon,Ternate',Timor:'Kupang',Papua:'Jayapura,Sorong,Manokwari',Sulawesi:'Manado,Gorontalo,Palu,Kendari,Makassar',Sumbawa:'Bima',Lombok:'Mataram',Kalimantan:'Tarakan,Pontianak,Samarinda,Balikpapan',Sumatra:'Jambi,Padang,Palembang,Medan','Riau Islands':'Batam',Bali:'Denpasar',Java:'Bogor,Malang,Semarang,Bandung,Surabaya,Jakarta'};
+const REG={Maluku:'Ambon,Ternate',Timor:'Kupang',Papua:'Jayapura,Sorong,Manokwari',Sulawesi:'Manado,Gorontalo,Palu,Kendari,Makassar',Sumbawa:'Bima',Lombok:'Mataram',Kalimantan:'Tarakan,Pontianak,Samarinda,Balikpapan',Sumatra:'Jambi,Padang,Palembang,Medan','Riau Islands':'Batam',Bali:'Denpasar',Java:'Bogor,Malang,Semarang,Bandung,Surabaya,Jakarta,Yogyakarta'};
 function info(t){
  $('info')?.remove();
  const row=(a,b,on)=>`<tr class="${on?'now':''}"><td>${a}</td><td>${b}</td></tr>`;
@@ -555,7 +569,7 @@ $('start').onclick=()=>{
  });
  $('board').addEventListener('click',e=>{const t=tiles.find(x=>x.el.contains(e.target));if(t&&!e.target.closest('.pick'))info(t)},true);
  if(N>32){const b=$('board');b.style.gridTemplate=`repeat(${S+1},minmax(0,1fr))/repeat(${S+1},minmax(0,1fr))`;b.classList.add('wide');$('mid').style.gridArea=`2/2/${S+1}/${S+1}`}
- $('players').onclick=e=>{const c=e.target.closest('.p');if(c)locate(+c.dataset.i)};
+ 
  setDice(5,3);last=performance.now();(function beat(){later(()=>{tick();beat()},100)})();play();
 };
 try{const a=sessionStorage.getItem('again');if(a){sessionStorage.removeItem('again');[$('n').value,$('h').value,$('t').value,$('rl').value]=a.split(',');$('start').onclick()}}catch(e){}
@@ -566,7 +580,12 @@ const URL_=location.href.split('#')[0];
 function makeNet(hosting,code){
  return new Promise((ok,no)=>{
   if(!window.Peer)return no(new Error('PeerJS did not load'));
-  const room='chasing-fortunes-'+code,peer=hosting?new Peer(room):new Peer();
+  const room='chasing-fortunes-'+code;
+  let saved='';try{saved=sessionStorage.getItem('cfid')||'';if(!saved){saved='cf-'+Math.random().toString(36).slice(2,12);sessionStorage.setItem('cfid',saved)}}catch(e){}
+  const peer=hosting?new Peer(room):saved?new Peer(saved):new Peer();let tries=0;
+  const retry=()=>{if(peer.destroyed)return;if(++tries>10)return lost();say('Reconnecting…');later(()=>{if(peer.disconnected)peer.reconnect();wire(peer.connect(room,{reliable:true}))},2000)};
+  navigator.wakeLock?.request('screen').catch(()=>{});
+  peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()});
   const self={sameTab:true,peer:'',presence:{}},others=new Map(),conns=new Map();
   let listener=()=>{},lost=()=>{};
   const fire=()=>listener({peers:[self,...others.values()]});
@@ -576,16 +595,16 @@ function makeNet(hosting,code){
    onPeers(f,err){listener=f;lost=err||lost;fire()}
   };
   const wire=c=>{
-   c.on('open',()=>{conns.set(c.peer,c);c.send(self.presence)});
+   c.on('open',()=>{tries=0;conns.set(c.peer,c);c.send(self.presence)});
    c.on('data',d=>{
     if(!d||typeof d!='object')return;
     const x=hosting?{name:d.name,ready:d.ready,act:d.act,code:d.code}:d;
     others.set(c.peer,{sameTab:false,peer:c.peer,presence:x});fire();
    });
-   c.on('close',()=>{conns.delete(c.peer);others.delete(c.peer);fire();if(!hosting)lost()});
+   c.on('close',()=>{if(conns.get(c.peer)!==c)return;conns.delete(c.peer);others.delete(c.peer);fire();if(!hosting)retry()});
   };
   peer.on('open',id=>{self.peer=id;if(hosting)peer.on('connection',wire);else wire(peer.connect(room,{reliable:true}));ok(api)});
-  peer.on('error',e=>{no(e);lost()});
+  peer.on('error',e=>{if(tries&&tries<=10&&e.type!=='unavailable-id')return retry();if(e.type==='unavailable-id')try{sessionStorage.removeItem('cfid')}catch(x){}no(e);lost()});
  });
 }
 let net=null,code=location.hash.slice(1),hosting=false,pend=null,seq=0,q=null,dice=[5,3],msg='',guests=[],started=false,seen=0,me='';
@@ -594,14 +613,15 @@ const say=t=>{$('lobby').textContent=t};
 const base={draw,tell,ask,pickTile,roll,turnPop,setDice};
 function pub(){
  if(!hosting||!net)return;
- const s=started?{g:1,n:P.length,t:turn,r:round,d:dice,u:sum,m:msg.slice(0,200),q,w:over,
+ const s=started?{g:1,n:P.length,t:turn,r:round,d:dice,u:sum,m:msg.slice(0,200),q,w:over,win:winner,why:reason,out:P.map(p=>p.outAt||0),
   l:left,tm:+$('t').value,rl:rounds(),z:paused||!!P[turn].flying,h:hist.slice(-30),c:card,
   P:P.map(p=>[p.name,p.cash,p.pos,p.out?1:0,p.free?1:0,p.angel?1:0,p.remote||'',p.bot?1:0,p.jail?1:0]),
   T:tiles.map((t,i)=>t.o?[i,P.indexOf(t.o),t.lv,t.fest]:0).filter(Boolean)}
   :{g:0,n:+$('on').value,fill:$('fill').checked?1:0,f:slots(),list:[[clean($('nm').value),1,''],...guests.map(g=>[g.name,g.ready?1:0,g.peer])]};
  net.presence({code,host:1,s}).catch(()=>{});
 }
-draw=()=>{base.draw();pub()};
+let outN=0;
+draw=()=>{if(fast&&turn!==skipTurn)fast=false;P.forEach(p=>{if(p.out&&!p.outAt)p.outAt=++outN});base.draw();pub()};
 let quiet=false;
 tell=t=>{base.tell(t);if(!quiet){msg=t;pub()}};
 // The local player's prompts stay on their own screen.
@@ -654,7 +674,8 @@ function guestLobby(s){
 function onHost(peers){
  const here=peers.filter(x=>!x.sameTab&&x.presence.code===code&&!x.presence.host);
  if(!started){guests=here.slice(0,slots()).map(x=>({peer:x.peer,name:clean(x.presence.name),ready:x.presence.ready===true}));lobby();pub();return}
- P.forEach(p=>{if(p.remote&&!here.some(x=>x.peer===p.remote)){const was=p.remote;p.remote=null;p.bot=true;p.name+=' (bot)';if(pend&&pend.peer===was)pend.done(pend.def);draw()}});
+ P.forEach(p=>{if(p.was&&here.some(x=>x.peer===p.was)){p.remote=p.was;p.was=null;p.bot=false;p.name=p.name.replace(' (bot)','');draw()}});
+ P.forEach(p=>{if(p.remote&&!here.some(x=>x.peer===p.remote)){const was=p.remote;p.was=was;p.remote=null;p.bot=true;p.name+=' (bot)';if(pend&&pend.peer===was)pend.done(pend.def);draw()}});
  const x=pend&&here.find(x=>x.peer===pend.peer),a=x&&x.presence.act;
  if(a&&a.seq===pend.seq)pend.done(a.v);
 }
@@ -686,7 +707,7 @@ function onGuest(peers){
  $('t').value=String(s.tm|0);left=+s.l||0;held=!!s.z;
  tiles.forEach(t=>{if(t.price){t.o=null;t.lv=0;t.fest=1}});
  s.T.forEach(([i,o,lv,f])=>{const t=tiles[i];if(t&&t.price){t.o=P[o]||null;t.lv=lv&3;t.fest=+f||1}});
- turn=s.t|0;round=s.r|0;sum=s.u|0;over=!!s.w;
+ turn=s.t|0;if(fast&&turn!==skipTurn)fast=false;round=s.r|0;sum=s.u|0;over=!!s.w;if(over){winner=s.win|0;reason=String(s.why);P.forEach((p,i)=>p.outAt=+s.out[i]||0);results()}
  const p=s.q,mine=p&&p.i===seat;mySeat=seat;
  if(!mine||p.seq!==seen)clearPrompt();
  base.draw();
@@ -724,6 +745,24 @@ function hostGone(){
  const d=document.createElement('div');d.id='gone';d.style.cssText='position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:20';
  d.innerHTML='<div class="card"><h3>The host left the game</h3><button class="go wideb">Back to home</button></div>';
  document.body.append(d);d.querySelector('button').onclick=leave;
+}
+$('skip').onclick=()=>{fast=true;skipTurn=turn;running.forEach(a=>a.finish?.())};
+// 2: tap a player card to see what they own
+$('players').onclick=e=>{
+ const c=e.target.closest('.p');if(!c)return;const i=+c.dataset.i,p=P[i],list=tiles.filter(t=>t.o&&t.o===p);
+ $('info')?.remove();const d=document.createElement('div');d.id='info';
+ d.innerHTML=`<div role="dialog"><header style="background:${COL[i]}">${p.name}</header><p>${list.length?list.length+' properties. Tap one for details.':'No properties yet.'}</p><div class="list">${list.map(t=>`<button data-t="${tiles.indexOf(t)}" style="border-left:8px solid ${t.city?GC[t.g]:'#d4af37'}">${t.n}${t.lv?' · '+['','House','Tower','Landmark'][t.lv]:''}${t.fest>1?' 🎉':''}</button>`).join('')}</div><button data-a="find">Find on board</button> <button class="go" data-a="x">Close</button></div>`;
+ document.body.append(d);
+ d.onclick=ev=>{const b=ev.target.closest('button');if(ev.target!==d&&!b)return;d.remove();if(b?.dataset.t)info(tiles[b.dataset.t]);if(b?.dataset.a=='find')locate(i)};
+};
+function results(){
+ if($('result'))return;
+ const worth=p=>p.cash+owned(p).reduce((n,t)=>n+value(t),0);
+ const rank=[...P].sort((a,b)=>(b===P[winner])-(a===P[winner])||!!a.out-!!b.out||(a.out?(b.outAt||0)-(a.outAt||0):worth(b)-worth(a)));
+ const d=document.createElement('div');d.id='result';
+ d.innerHTML=`<div class="card"><h2>🏆 ${P[winner].name=='You'?'You win!':P[winner].name+' wins!'}</h2><p>${P[winner].name=='You'?reason.replace(/^is /,'You are ').replace(/^holds/,'You hold').replace(/^owns/,'You own'):P[winner].name+' '+reason.replace(/[<>&]/g,'')}.</p><ol>${rank.map((p,k)=>`<li style="border-color:${COL[P.indexOf(p)]}"><b>${['🥇','🥈','🥉'][k]||k+1}</b><span>${p.name}</span><em>${p.out?'Bankrupt':worth(p)+'M'}</em></li>`).join('')}</ol><button class="wideb" data-a="board">View board</button><button class="go wideb" data-a="home">Back to home</button></div>`;
+ document.body.append(d);
+ d.onclick=e=>{const a=e.target.dataset.a;if(a=='board')d.remove();if(a=='home')leave()};
 }
 function tab(on){
  $('single').hidden=on;$('online').hidden=!on;
